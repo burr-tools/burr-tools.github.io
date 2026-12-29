@@ -23,6 +23,7 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
   [hidden] { display: none !important; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
@@ -33,9 +34,13 @@
   a:hover { color: #ffd080; }
   :focus-visible { outline: 3px solid #ffd080; outline-offset: 3px; border-radius: 6px; }
 
+  /* Stays at the top. The padding centres its content, so that its background
+     covers the full width of what scrolls below it. */
   nav.top {
-    display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap;
-    padding: 14px 28px; max-width: 1080px; margin: 0 auto;
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 22px;
+    padding: 14px max(28px, 50% - 512px);
+    background: var(--bg); border-bottom: 1px solid var(--line);
   }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-size: 20px; font-weight: 700; }
   .brand:hover { color: var(--ink); }
@@ -43,6 +48,15 @@
   nav.top .links a { color: var(--dim); text-decoration: none; font-size: 15px; padding: 8px 12px; border-radius: 8px; }
   nav.top .links a:hover { color: var(--ink); background: var(--card); }
   nav.top .links a[aria-current] { color: var(--ink); }
+  /* Small screens: the brand scrolls away (top: minus its row), and one row of
+     links stays, to be swiped sideways where it is too long. */
+  @media (max-width: 800px) {
+    html { scroll-padding-top: 66px; }
+    nav.top { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
+    nav.top .brand { height: 40px; }
+    nav.top .links { margin: 0 -16px; padding: 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav.top .links a { flex: none; }
+  }
 
   main { max-width: 1080px; margin: 0 auto; padding: 0 28px 40px; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 56px; padding: 34px 0 20px; }
@@ -112,10 +126,9 @@
   footer.site { max-width: 1080px; margin: 0 auto; padding: 26px 28px 60px; color: var(--dim); font-size: 14px; }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 14px; }
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 26px; }
     .hero .art { display: none; }
-    main, nav.top, footer.site { padding-left: 16px; padding-right: 16px; }
-    nav.top .links { margin-left: -12px; }
+    main, footer.site { padding-left: 16px; padding-right: 16px; }
   }
   @media (max-width: 420px) {
     .systems a { padding: 10px 12px; }

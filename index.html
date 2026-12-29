@@ -21,7 +21,7 @@
     --good: #9ccc65;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 74px; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -31,9 +31,13 @@
   a:hover { color: #ffd080; }
 
   /* ---------- top nav ---------- */
+  /* Stays at the top. The padding centres its content, so that its background
+     covers the full width of what scrolls below it. */
   nav {
+    position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center; gap: 22px;
-    padding: 14px 28px; max-width: 1460px; margin: 0 auto;
+    padding: 14px max(28px, 50% - 702px);
+    background: var(--bg); border-bottom: 1px solid var(--line);
   }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
   .brand img { width: 34px; height: 34px; }
@@ -49,6 +53,17 @@
     background: var(--accent); color: #221a08; font-weight: 650;
   }
   nav .links a.cta:hover { background: #ffbe55; color: #221a08; }
+  /* Small screens: the brand scrolls away (top: minus its row), and one row of
+     links stays, to be swiped sideways where it is too long. */
+  @media (max-width: 800px) {
+    html { scroll-padding-top: 66px; }
+    nav { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
+    nav .brand { height: 40px; }
+    nav .brand small { display: none; }
+    nav .links { margin: 0 -16px; padding: 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav .links a { flex: none; }
+    nav .links a.cta { order: -1; margin: 0 4px 0 12px; }
+  }
 
   /* ---------- main two-column layout ---------- */
   .layout {
@@ -61,7 +76,7 @@
   .stage {
     grid-column: 3; grid-row: 1;
     align-self: start; justify-self: center;
-    position: sticky; top: 20px;
+    position: sticky; top: 84px;   /* below the bar */
     width: 100%; max-width: 340px;
     display: flex; flex-direction: column; gap: 8px;
     padding: 8px 0 16px;
@@ -152,7 +167,6 @@
     }
     .content { grid-column: 1; min-width: 0; }
     .stage { grid-column: 2; width: 100%; max-width: none; }
-    nav { padding: 12px 20px; }
   }
 
   /* ---------- true mobile: compact static viewer inline ---------- */
@@ -188,7 +202,6 @@
       position: static; align-self: center; margin-top: 2px;
       font-size: 12px; padding: 3px 12px; text-align: center;
     }
-    nav { padding: 12px 16px; }
   }
 </style>
 </head>
