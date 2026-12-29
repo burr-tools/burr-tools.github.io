@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download BurrTools for Windows, macOS and Linux</title>
 <meta name="description" content="Download the latest BurrTools release for Windows, macOS or Linux, older versions, and the source code. Free and open source.">
-<link rel="shortcut icon" href="../images/burricons.ico">
+<link rel="icon" href="../images/icon/favicon.ico" sizes="32x32">
+<link rel="icon" href="../images/icon/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/icon/apple-touch-icon.png">
 <!--
   The version, files, sizes, checksums, release notes and older versions come
   from the GitHub releases of burr-tools/burr-tools when the page is opened: a
@@ -15,6 +17,7 @@
   Without JavaScript or without an answer from GitHub, the page is what the
   HTML below says: every system's steps, with links to the release page.
 -->
+<link rel="stylesheet" href="../assets/css/nav.css">
 <style>
   /* Palette of the homepage (../index.html) and the guide (../guide/style.css) */
   :root {
@@ -23,7 +26,6 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html { scroll-padding-top: 80px; }
   [hidden] { display: none !important; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
@@ -33,30 +35,6 @@
   a { color: var(--accent); }
   a:hover { color: #ffd080; }
   :focus-visible { outline: 3px solid #ffd080; outline-offset: 3px; border-radius: 6px; }
-
-  /* Stays at the top. The padding centres its content, so that its background
-     covers the full width of what scrolls below it. */
-  nav.top {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: 22px;
-    padding: 14px max(28px, 50% - 512px);
-    background: var(--bg); border-bottom: 1px solid var(--line);
-  }
-  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-size: 20px; font-weight: 700; }
-  .brand:hover { color: var(--ink); }
-  nav.top .links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
-  nav.top .links a { color: var(--dim); text-decoration: none; font-size: 15px; padding: 8px 12px; border-radius: 8px; }
-  nav.top .links a:hover { color: var(--ink); background: var(--card); }
-  nav.top .links a[aria-current] { color: var(--ink); }
-  /* Small screens: the brand scrolls away (top: minus its row), and one row of
-     links stays, to be swiped sideways where it is too long. */
-  @media (max-width: 800px) {
-    html { scroll-padding-top: 66px; }
-    nav.top { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
-    nav.top .brand { height: 40px; }
-    nav.top .links { margin: 0 -16px; padding: 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    nav.top .links a { flex: none; }
-  }
 
   main { max-width: 1080px; margin: 0 auto; padding: 0 28px 40px; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 56px; padding: 34px 0 20px; }
@@ -138,12 +116,15 @@
 <body>
 
 <nav class="top">
-  <a class="brand" href="../"><img src="../images/burrtools.png" alt="" width="34" height="35">BurrTools</a>
+  <a class="brand" href="../"><img src="../images/icon/burrtools.svg" alt="" width="34" height="34">BurrTools</a>
   <div class="links">
     <a href="../">Home</a>
-    <a href="./" aria-current="page">Download</a>
+    <a href="../#new">What&rsquo;s new</a>
+    <a href="../new-interface/">New interface</a>
     <a href="../guide/">User guide</a>
+    <a href="../#resources">Resources</a>
     <a href="https://github.com/burr-tools/burr-tools">GitHub</a>
+    <a class="cta" href="./" aria-current="page">Download</a>
   </div>
 </nav>
 
@@ -152,7 +133,8 @@
     <div>
       <h1>Download BurrTools</h1>
       <p class="lede"><span id="release">Free and open source, for Windows, macOS and Linux.</span>
-      The example puzzles are included.</p>
+      The example puzzles are included, and so is the <a href="../new-interface/#transition">old
+      interface</a>, as BurrTools Legacy.</p>
 
       <p class="note" id="offline" hidden>The list of files could not be loaded from GitHub.
       The buttons open the release page there instead: pick the file for your system under Assets.</p>
@@ -169,11 +151,12 @@
         <h2>Windows</h2>
         <p class="note older" hidden></p>
         <a class="get" href="https://github.com/burr-tools/burr-tools/releases/latest"><b>Download for Windows</b><span>.zip from the latest release</span></a>
-        <p class="needs">64-bit Windows.</p>
+        <p class="needs">64-bit Windows 10 or later.</p>
         <h3>Install</h3>
         <ol class="steps">
           <li>Right-click the downloaded file and choose <b>Extract All</b>.</li>
-          <li>Open the extracted folder and run <code>burrtools.exe</code>.</li>
+          <li>Open the extracted folder and run <code>burrtools.exe</code>. The old interface is
+          <code>burrtools-legacy.exe</code>.</li>
           <li>BurrTools is not signed, so Windows may say it protected your PC. Choose
           <b>More info</b>, then <b>Run anyway</b>.</li>
         </ol>
@@ -188,7 +171,8 @@
         or use the old
         <a href="https://github.com/burr-tools/burr-tools/releases/tag/temp-64-bit">0.6.3 build for Intel Macs</a>.</p>
         <a class="get" href="https://github.com/burr-tools/burr-tools/releases/latest"><b>Download for macOS</b><span>.dmg from the latest release</span></a>
-        <p class="needs">macOS 11 Big Sur or later on Apple Silicon (M1 and later). For an Intel Mac,
+        <p class="needs">macOS 14 Sonoma or later on Apple Silicon (M1 and later). On macOS 13.3 or later, use
+        BurrTools Legacy from the same disk image. For an Intel Mac,
         <a href="https://github.com/burr-tools/burr-tools/blob/master/BUILD.md">build from source</a>.</p>
         <h3>Install</h3>
         <ol class="steps">
@@ -198,6 +182,8 @@
           BurrTools is not signed with an Apple Developer certificate. Without this step macOS says that
           the app is damaged, which it is not.</li>
           <li>Open BurrTools from Applications.</li>
+          <li>For the old interface, drag <b>BurrTools Legacy</b> to Applications too, and run:
+          <pre>xattr -cr "/Applications/BurrTools Legacy.app"</pre></li>
         </ol>
         <p class="needs">To avoid Terminal, try to open the app once, then go to <b>System Settings</b>,
         <b>Privacy &amp; Security</b>, and choose <b>Open Anyway</b>.</p>
@@ -210,7 +196,8 @@
         for x86-64 only. You can
         <a href="https://github.com/burr-tools/burr-tools/blob/master/BUILD.md">build BurrTools from source</a>.</p>
         <a class="get" href="https://github.com/burr-tools/burr-tools/releases/latest"><b>Download for Linux</b><span>.tar.gz from the latest release</span></a>
-        <p class="needs">64-bit x86 with glibc 2.38 or later, such as Ubuntu 24.04, Debian 13 or Fedora 39.
+        <p class="needs">64-bit x86 with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36, on X11 or
+        Wayland.
         On an older system, <a href="https://github.com/burr-tools/burr-tools/blob/master/BUILD.md">build from source</a>.</p>
         <h3>Install</h3>
         <ol class="steps">
@@ -218,11 +205,12 @@
           <pre>mkdir burrtools
 tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</pre></li>
           <li>Start it:
-          <pre>./burrtools/burrtools</pre></li>
+          <pre>./burrtools/burrtools</pre>
+          The old interface is <code>./burrtools/burrtools-legacy</code>.</li>
         </ol>
       </div>
     </div>
-    <div><img class="art" src="../images/burrtools.png" alt="" width="640" height="656"></div>
+    <div><img class="art" src="../images/icon/burrtools.svg" alt="" width="640" height="640"></div>
   </div>
 
   <section class="block" id="notes" hidden>

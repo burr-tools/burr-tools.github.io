@@ -1,0 +1,45 @@
+/* The title bar, the same on every page: homepage, new interface, download
+   and user guide. Its HTML is repeated in each page (for the guide in the
+   template of guide/build.py): same links, same order, and aria-current="page"
+   on the page's own link. Uses the palette each page sets in :root. */
+
+/* What a link leads to stops below the bar. */
+html { scroll-padding-top: 76px; }
+
+/* Stays at the top. The padding centres its content, so that its background
+   covers the full width of what scrolls below it. */
+nav.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 22px;
+  padding: 12px max(28px, 50% - 702px);
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  line-height: 1.6;
+}
+nav.top .brand {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 700;
+}
+nav.top .links { margin-left: auto; display: flex; gap: 4px; }
+nav.top .links a {
+  color: var(--dim); text-decoration: none; font-size: 15px; white-space: nowrap;
+  padding: 8px 12px; border-radius: 8px;
+}
+nav.top .links a:hover { color: var(--ink); background: var(--card); }
+nav.top .links a[aria-current] { color: var(--ink); background: var(--card); }
+nav.top .links a.cta { background: var(--accent); color: #221a08; font-weight: 650; }
+nav.top .links a.cta:hover { background: #ffbe55; color: #221a08; }
+@media (max-width: 960px) {
+  nav.top .links { gap: 0; }
+  nav.top .links a { padding: 8px 9px; }
+  nav.top .links a.cta { margin-left: 6px; }
+}
+/* Small screens: the brand scrolls away (top: minus its row), and one row of
+   links stays, to be swiped sideways where it is too long. */
+@media (max-width: 800px) {
+  html { scroll-padding-top: 66px; }
+  nav.top { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
+  nav.top .brand { height: 40px; }
+  nav.top .links { margin: 0 -16px; padding: 0 4px; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  nav.top .links a { flex: none; }
+  nav.top .links a.cta { order: -1; margin: 0 4px 0 12px; }
+}

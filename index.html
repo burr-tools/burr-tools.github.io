@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BurrTools — design, solve and take apart interlocking puzzles</title>
 <meta name="description" content="BurrTools designs, solves and analyses 3D interlocking burr puzzles. Free and open source for macOS, Windows and Linux.">
-<link rel="shortcut icon" href="images/burricons.ico">
+<link rel="icon" href="images/icon/favicon.ico" sizes="32x32">
+<link rel="icon" href="images/icon/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/nav.css">
 <style>
   :root {
     --bg: #16130f;
@@ -21,7 +24,7 @@
     --good: #9ccc65;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 74px; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -29,41 +32,6 @@
   }
   a { color: var(--accent); }
   a:hover { color: #ffd080; }
-
-  /* ---------- top nav ---------- */
-  /* Stays at the top. The padding centres its content, so that its background
-     covers the full width of what scrolls below it. */
-  nav {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: 22px;
-    padding: 14px max(28px, 50% - 702px);
-    background: var(--bg); border-bottom: 1px solid var(--line);
-  }
-  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-  .brand img { width: 34px; height: 34px; }
-  .brand b { font-size: 20px; letter-spacing: 0.5px; }
-  .brand small { color: var(--faint); font-size: 12px; display: block; line-height: 1.2; }
-  nav .links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
-  nav .links a {
-    color: var(--dim); text-decoration: none; font-size: 15px;
-    padding: 8px 12px; border-radius: 8px;
-  }
-  nav .links a:hover { color: var(--ink); background: var(--card); }
-  nav .links a.cta {
-    background: var(--accent); color: #221a08; font-weight: 650;
-  }
-  nav .links a.cta:hover { background: #ffbe55; color: #221a08; }
-  /* Small screens: the brand scrolls away (top: minus its row), and one row of
-     links stays, to be swiped sideways where it is too long. */
-  @media (max-width: 800px) {
-    html { scroll-padding-top: 66px; }
-    nav { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
-    nav .brand { height: 40px; }
-    nav .brand small { display: none; }
-    nav .links { margin: 0 -16px; padding: 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    nav .links a { flex: none; }
-    nav .links a.cta { order: -1; margin: 0 4px 0 12px; }
-  }
 
   /* ---------- main two-column layout ---------- */
   .layout {
@@ -77,7 +45,8 @@
     grid-column: 3; grid-row: 1;
     align-self: start; justify-self: center;
     position: sticky; top: 84px;   /* below the bar */
-    width: 100%; max-width: 340px;
+    width: calc(100% + 22px); margin-left: -22px;   /* most of the gap too: room for the pieces */
+    max-width: min(480px, 100vh - 150px);
     display: flex; flex-direction: column; gap: 8px;
     padding: 8px 0 16px;
   }
@@ -85,9 +54,13 @@
     width: 100%; aspect-ratio: 1 / 1;
     overflow: hidden; position: relative;
   }
-  #view canvas { width: 100%; height: 100%; display: block; }
+  /* the pieces stay inside the circle; what the edge would cut is the shadow */
+  #view canvas {
+    width: 100%; height: 100%; display: block;
+    -webkit-mask-image: radial-gradient(closest-side, #000 93%, transparent); mask-image: radial-gradient(closest-side, #000 93%, transparent);
+  }
   .stage .tag {
-    position: absolute; top: 20px; left: 12px;
+    align-self: center;
     background: #000a; border: 1px solid var(--line); border-radius: 999px;
     font-size: 13px; color: var(--dim); padding: 4px 12px;
     pointer-events: none;
@@ -135,7 +108,53 @@
     width: 100%; height: auto; display: block;
     border-radius: 10px; border: 1px solid var(--line); margin-bottom: 10px;
   }
-  .card img.shot:hover { border-color: var(--accent); }
+  img.window { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 16px; }
+
+  /* ---------- what's new ---------- */
+  .topic { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 24px; }
+  .topic h3 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.2px; }
+  .topic h4 { margin: 0 0 4px; font-size: 17px; }
+  .topic p { margin: 0 0 8px; color: var(--dim); max-width: 66ch; }
+  .topic p b { color: var(--ink); }
+  .topic kbd {
+    font: 600 12.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; display: inline-block; color: var(--ink);
+    background: var(--card2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px;
+  }
+  /* The same window twice; the dark one covers the right of a slanted line. */
+  .both { position: relative; display: block; margin: 16px 0 20px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .both img { display: block; width: 100%; height: auto; }
+  .both img + img { position: absolute; inset: 0; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+  .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px 24px; margin: 0 0 18px; }
+  .points dt { font-weight: 650; }
+  .points dd { margin: 0; color: var(--dim); font-size: 14.5px; line-height: 1.5; }
+  .kinds { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px 24px; align-items: center; margin-top: 16px; }
+  .kinds video, .kinds svg, .kinds img { display: block; width: 100%; height: auto; border-radius: 8px; background: #0f1014; }
+  .kinds p { margin: 0; }
+  /* All three pieces at once: the joints let none go first. Each is turned
+     into its place, so "up" is outwards for all. */
+  .together use { stroke: #0f1014; stroke-width: 2; stroke-linejoin: round; }
+  .together g g { transform: translateY(-24px); animation: together 3.2s ease-in-out infinite alternate; }
+  @keyframes together { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-34px); } }
+  /* Each puzzle's bars are measured against its time in 0.7.1 (--t). */
+  .bench { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px 36px; margin: 16px 0 12px; }
+  .times { margin: 8px 0 0; font-size: 14px; }
+  .bench .wide { grid-column: 1 / -1; }
+  .wide .times { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px 36px; }
+  .times dt { color: var(--ink); margin-bottom: 2px; }
+  .times dd { display: flex; align-items: center; gap: 8px; margin: 0; line-height: 1.5; white-space: nowrap; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .times dd + dt { margin-top: 14px; }
+  .times dd span { width: 34px; }
+  .times i { height: 11px; min-width: 2px; width: calc(var(--t) * .62); border-radius: 0 3px 3px 0; background: #6f634c; }
+  .times .v08 i { background: #a8793a; }
+  .times .v10 { color: var(--ink); font-weight: 650; }
+  .times .v10 i { background: var(--accent); }
+  .topic .note { font-size: 14px; }
+  @media (max-width: 560px) {
+    .kinds { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .kinds video, .kinds svg, .kinds img { max-width: 320px; }
+    .kinds > div { margin-bottom: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .together g g { animation: none; } }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
   .chips li {
     background: var(--card2); border: 1px solid var(--line); border-radius: 999px;
@@ -168,7 +187,7 @@
       gap: 0 24px; max-width: none; margin: 0; padding: 0 20px 40px;
     }
     .content { grid-column: 1; min-width: 0; }
-    .stage { grid-column: 2; width: 100%; max-width: none; }
+    .stage { grid-column: 2; max-width: min(100% + 22px, 100vh - 150px); }
   }
 
   /* ---------- true mobile: compact static viewer inline ---------- */
@@ -190,18 +209,15 @@
     .hero h1 { order: 1; margin-top: 22px; }
     .hero .lede { order: 2; }
     .stage {
-      order: 3; width: min(58%, 300px); max-width: none; margin: 8px auto;
+      order: 3; width: min(74%, 380px); max-width: none; margin: 8px auto;
       position: static;
       background: var(--bg); padding: 8px 0 0;
     }
     .hero .btns { order: 4; }
     section.block { order: 5; }
     .scrollhint { display: none; }
-    /* Tag becomes a plain caption under the canvas: as an overlay it
-       would cover half the small puzzle. `align-self` shrinks it to
-       the text instead of stretching it across the stage. */
     .stage .tag {
-      position: static; align-self: center; margin-top: 2px;
+      margin-top: 2px;
       font-size: 12px; padding: 3px 12px; text-align: center;
     }
   }
@@ -209,17 +225,14 @@
 </head>
 <body>
 
-<nav>
-  <a class="brand" href="#">
-    <img src="images/burrtools.png" alt="">
-    <span><b>BurrTools</b><small>design interlocking puzzle</small></span>
-  </a>
+<nav class="top">
+  <a class="brand" href="#"><img src="images/icon/burrtools.svg" alt="" width="34" height="34">BurrTools</a>
   <div class="links">
-    <a href="#features">Features</a>
-    <a href="#grids">Grids</a>
-    <a href="#docs">Docs</a>
+    <a href="#" aria-current="page">Home</a>
+    <a href="#new">What&rsquo;s new</a>
+    <a href="new-interface/">New interface</a>
+    <a href="guide/">User guide</a>
     <a href="#resources">Resources</a>
-    <a href="#news">News</a>
     <a href="https://github.com/burr-tools/burr-tools">GitHub</a>
     <a class="cta" href="download/">Download</a>
   </div>
@@ -233,32 +246,146 @@
       <h1>Design and solve interlocking puzzles.</h1>
       <p class="lede">BurrTools finds assemblies for burr-type puzzles and analyses how they come
 	apart move by move. You can build puzzles in different geometries, export them for 3D-printing and
-	explore existing puzzles like <b>Derek&rsquo;s Dozen</b>, shown on the right &#8594;</p>
+	explore existing puzzles like <b>Derek&rsquo;s Dozen</b>, which comes apart as you read. A puzzle
+	that needs turns follows it.</p>
       <div class="btns">
         <!-- the script at the end makes this the file for the visitor's system -->
         <a class="btn primary" id="get" href="download/"><span>Download BurrTools</span><small>for Windows, macOS and Linux</small></a>
         <a class="more" href="download/">See more options</a>
       </div>
-      <p class="scrollhint"><span>↓</span> &nbsp;Keep scrolling — the puzzle disassembles as you read.</p>
+      <p class="scrollhint"><span>↓</span> &nbsp;Keep scrolling to take the puzzle apart.</p>
     </div>
 
     <section class="block" id="features">
       <h2>What it does</h2>
-      <p class="sub">Create a puzzle with pieces, let the solver find every assembly, then watch the
-      disassembler pull each one apart — level by level, move by move.</p>
+      <p class="sub">Design the pieces, let the solver find every assembly, then watch each one
+      come apart, move by move.</p>
+      <a href="images/v1/solver.webp"><img class="window" src="images/v1/solver.webp" width="2100" height="1275" alt="BurrTools with Derek's Dozen partly taken apart: search settings on the left, the solution on the right"></a>
       <div class="cards">
-        <div class="card"><h3><span class="ico">🖥️</span>3D workbench</h3><p>Powerful 2D and 3D piece editor and puzzle problem creator.</p></div>
-        <div class="card"><h3><span class="ico">🎲</span>Five grid types</h3><p>Cubes, spheres, triangles, rhombic and tetra-octahedral — not just dice.</p></div>
-        <div class="card"><h3><span class="ico">🧩</span>Assembly solver</h3><p>Finds all ways to fit your pieces into the target shape using multi-core SIMD powered search</p></div>
-        <div class="card"><h3><span class="ico">🔓</span>Disassembler</h3><p>Proves each assembly can be taken apart and animates every move of the sequence.</p></div>
-        <div class="card"><h3><span class="ico">🖨️</span>3D-print export</h3><p>Print-ready chamfered STL output for every grid, with preview and batch solution export.</p></div>
-        <div class="card"><h3><span class="ico">📜</span>Library &amp; scripts</h3><p>A C++ library, Python bindings and compressed XML files for your own tooling.</p></div>
+        <div class="card"><h3><span class="ico">🖥️</span>3D workbench</h3><p>Designing pieces in 2D or 3D, with undo for every step.</p></div>
+        <div class="card"><h3><span class="ico">🎲</span>Five grid types</h3><p>Cubes, triangular prisms, spheres, rhombic and tetra-octa.</p></div>
+        <div class="card"><h3><span class="ico">🧩</span>Assembly solver</h3><p>Finds every way to fit your pieces into the result shape, on all cores of your computer.</p></div>
+        <div class="card"><h3><span class="ico">🔓</span>Disassembler</h3><p>Checks whether each assembly comes apart, and plays every move. On all grids but spheres.</p></div>
+        <div class="card"><h3><span class="ico">🖨️</span>3D-print export</h3><p>STL files for every grid, one shape or all pieces of a solution. Chamfered edges on all but spheres.</p></div>
+        <div class="card"><h3><span class="ico">📜</span>Library &amp; scripts</h3><p>A C++ library, Python bindings if you build from source, and puzzle files in plain XML, compressed.</p></div>
       </div>
     </section>
 
+    <section class="block" id="new">
+      <h2>What&rsquo;s new in 1.0</h2>
+      <p class="sub">A modern interface built from the ground up, a much faster solver, and support for pieces
+      that turn or move together.</p>
+
+      <article class="topic">
+        <h3>A new interface</h3>
+        <p>Built from the ground up around how it feels to use. The three steps are the ones you know: shapes,
+        puzzle, solver. Your files open as they are.</p>
+        <a class="both" href="new-interface/">
+          <img src="images/v1/everywhere-light.webp" width="2100" height="1275" alt="The BurrTools window, one half in the light theme and the other in the dark theme" loading="lazy">
+          <img src="images/v1/everywhere.webp" width="2100" height="1275" alt="" loading="lazy">
+        </a>
+        <dl class="points">
+          <div><dt>Light and dark</dt><dd>Pick a theme or follow your system, and choose from three sets of shape colours.</dd></div>
+          <div><dt>Shortcuts</dt><dd>Nearly everything has a key. <kbd>F1</kbd> lists them all, with a search.</dd></div>
+          <div><dt>Keyboard navigation</dt><dd>Set voxels with the arrow keys and <kbd>Space</kbd>, and turn the 3D view without a mouse.</dd></div>
+          <div><dt>Accessibility</dt><dd>Text with strong contrast in both themes, and controls named for screen readers.</dd></div>
+          <div><dt>Interface density</dt><dd>Standard has captions and hints. Minimal keeps the icons and gives the room to your puzzle.</dd></div>
+          <div><dt>Render styles</dt><dd>Classic, Flat with the edges you want, or STL to see the pieces as they will print.</dd></div>
+          <div><dt>Focus modes</dt><dd>Let the 3D view or the 2D grid fill the window. <kbd>Esc</kbd> brings the rest back.</dd></div>
+          <div><dt>See it before you do it</dt><dd>A ghost shows the voxels a click will set, and what a flip or rotation will do.</dd></div>
+          <div><dt>At home on your system</dt><dd>Its own file dialogs, the Mac&rsquo;s menu bar and keys, and files dropped onto the window.</dd></div>
+        </dl>
+        <p><a href="new-interface/#tour">Take the quick tour</a>, or see
+        <a href="new-interface/#transition">where every old control has gone</a>. The old program is still
+        included as BurrTools Legacy.</p>
+      </article>
+
+      <article class="topic">
+        <h3>More kinds of puzzles</h3>
+        <p>The solver knows new ways to take a puzzle apart, on more grids than before.</p>
+        <div class="kinds">
+          <video autoplay loop muted playsinline width="560" height="420" poster="images/v1/turning.webp" aria-label="A small burr taken apart with quarter turns">
+            <source src="images/v1/turning.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+          </video>
+          <div><h4>Pieces that turn</h4>
+          <p>On the cube grid, the solver can now turn pieces by 90° to take a puzzle apart, not only slide them. You
+          say how loosely the pieces fit, and the player shows each turn.</p></div>
+
+          <svg class="together" viewBox="-200 -150 400 300" role="img" aria-label="Three interlocked pieces sliding apart at the same time">
+            <defs><polygon id="tri-piece" points="0,0 36,0 54,31.2 72,0 54,-31.2 72,-62.4 54,-93.5 -54,-93.5 -90,-31.2 -54,-31.2 -36,-62.4 0,-62.4 -18,-31.2"/></defs>
+            <g transform="translate(0 6)"><g><use href="#tri-piece" fill="#3f7cff"/></g></g>
+            <g transform="translate(0 6) rotate(-120)"><g><use href="#tri-piece" fill="#12a366"/></g></g>
+            <g transform="translate(0 6) rotate(120)"><g><use href="#tri-piece" fill="#ef3350"/></g></g>
+          </svg>
+          <div><h4>Pieces that move together</h4>
+          <p>Some puzzles open only when several pieces move at the same time. BurrTools finds such
+          coordinated motion on the triangular prism, rhombic and tetra-octa grids.</p></div>
+
+          <img src="images/v1/hexsticks.webp" width="800" height="600" alt="HexSticks, a puzzle of interlocked sticks on the rhombic grid" loading="lazy">
+          <div><h4>Rhombic and tetra-octa come apart</h4>
+          <p>On these two grids BurrTools could only find how the pieces fit together. Now it also finds how to
+          take them apart, and plays it move by move. Shown: the example <b>HexSticks</b>.</p></div>
+        </div>
+      </article>
+
+      <article class="topic">
+        <h3>Performance</h3>
+        <p>Finding assemblies now uses every core and the vector units of modern processors. Taking them apart needs
+        less work per assembly, and handles many assemblies at the same time. JiminyJack, an 18-piece burr that kept
+        0.7 busy for 38 minutes, took 0.8 less than 9 seconds on the same eight-core PC. On long searches like
+        that one, 1.0 is 1.4 to 2 times as fast as 0.8, and all cores stay busy until the end.</p>
+        <div class="bench">
+          <div>
+            <h4>Finding assemblies</h4>
+            <dl class="times">
+              <dt>SolidSixPieceBurrs, one of the examples</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>9.3 s</dd>
+              <dd class="v08" style="--t:2.16%"><span>0.8</span><i></i>0.20 s</dd>
+              <dd class="v10" style="--t:1.73%"><span>1.0</span><i></i>0.16 s</dd>
+              <dt>TheCube</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>over 20 min</dd>
+              <dd class="v08" style="--t:0.738%"><span>0.8</span><i></i>8.9 s</dd>
+              <dd class="v10" style="--t:0.358%"><span>1.0</span><i></i>4.3 s</dd>
+            </dl>
+          </div>
+          <div>
+            <h4>Taking them apart</h4>
+            <dl class="times">
+              <dt>Excelsior</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>3.3 s</dd>
+              <dd class="v08" style="--t:35.6%"><span>0.8</span><i></i>1.2 s</dd>
+              <dd class="v10" style="--t:35%"><span>1.0</span><i></i>1.2 s</dd>
+              <dt>BottomLine</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>1.7 s</dd>
+              <dd class="v08" style="--t:10%"><span>0.8</span><i></i>0.17 s</dd>
+              <dd class="v10" style="--t:9.82%"><span>1.0</span><i></i>0.16 s</dd>
+            </dl>
+          </div>
+          <div class="wide">
+            <h4>Opening a file</h4>
+            <dl class="times">
+              <div><dt>1 MB, with 9,900 solutions</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>0.45 s</dd>
+              <dd class="v08" style="--t:100%"><span>0.8</span><i></i>0.45 s</dd>
+              <dd class="v10" style="--t:53.3%"><span>1.0</span><i></i>0.24 s</dd></div>
+              <div><dt>5 MB, with 49,500 solutions</dt>
+              <dd class="v07" style="--t:100%"><span>0.7</span><i></i>2.3 s</dd>
+              <dd class="v08" style="--t:100%"><span>0.8</span><i></i>2.3 s</dd>
+              <dd class="v10" style="--t:47.8%"><span>1.0</span><i></i>1.1 s</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="note">Time to solve each puzzle from start to finish on a 14-core laptop (Core i9-12900HK), median of three runs.
+        On TheCube we stopped 0.7 after 20 minutes. Disassembly also needs less memory: The36+ peaked at 381 MB before
+        and at 211 MB now.</p>
+      </article>
+      <p class="sub" style="margin:18px 0 0"><b>Also new:</b> the <a href="new-interface/#movements">Movements explorer</a> for every position
+      the pieces can reach, and exact chamfers in STL files on the prism, rhombic and tetra-octa grids.</p>
+    </section>
+
     <section class="block" id="puzzles">
-      <h2>Ships with example puzzles</h2>
-      <p class="sub">Dozens of ready-to-open classics are bundled with every download, e.g.:</p>
+      <h2>Comes with example puzzles</h2>
+      <p class="sub">22 puzzles to open and take apart, among them:</p>
       <ul class="chips">
         <li>Derek&rsquo;s Dozen</li><li>Pelikan Burr</li><li>Cube in Cage</li>
         <li>Ball Room</li><li>Bermuda</li><li>Broken Sticks</li><li>Burr-Glar</li>
@@ -268,27 +395,27 @@
 
     <section class="block" id="grids">
       <h2>Five grids, not just cubes</h2>
-      <p class="sub">Every puzzle is built on one space grid. The editor, solver and
-      STL export all understand each of them; cubes and triangular prisms additionally
-      disassemble move by move. Screenshots below are the BurrTools 0.8 editor
-      with a bundled example per grid (click to enlarge):</p>
+      <p class="sub">Every puzzle is built on one space grid. You can design, solve and export on
+      each of them, and take puzzles apart on all but spheres. The pictures show an example puzzle
+      for each grid.</p>
       <div class="cards">
-        <div class="card"><a href="images/shots/grid-cubes.png"><img class="shot" src="images/shots/grid-cubes.png" alt="Cube grid: Derek's Dozen result shape in the editor" loading="lazy"></a><h3><span class="ico">🧊</span>Cubes</h3><p>The classic: six-piece burrs, Soma, packing puzzles. Shown: <b>Derek&rsquo;s Dozen</b> result (269 voxels).</p></div>
-        <div class="card"><a href="images/shots/grid-triangles.png"><img class="shot" src="images/shots/grid-triangles.png" alt="Triangular prism grid: Bermuda in the editor" loading="lazy"></a><h3><span class="ico">🔺</span>Triangular prisms</h3><p>Prisms on a triangle base, stacked in Z — hexagons included. Shown: <b>Bermuda</b>.</p></div>
-        <div class="card"><a href="images/shots/grid-spheres.png"><img class="shot" src="images/shots/grid-spheres.png" alt="Sphere grid: Ball Room in the editor" loading="lazy"></a><h3><span class="ico">🔵</span>Spheres</h3><p>Tightly packed balls (stick to connected shapes). Shown: Stewart Coffin&rsquo;s <b>Ball Room</b>.</p></div>
-        <div class="card"><a href="images/shots/grid-rhombic.png"><img class="shot" src="images/shots/grid-rhombic.png" alt="Rhombic grid: Broken Sticks result in the editor" loading="lazy"></a><h3><span class="ico">🔷</span>Rhombic</h3><p>Cut-cube tetrahedra for rhombic-dodecahedral Coffin designs. Shown: <b>Broken Sticks</b> (384 voxels).</p></div>
-        <div class="card"><a href="images/shots/grid-tetraocta.png"><img class="shot" src="images/shots/grid-tetraocta.png" alt="Tetra-octa grid: 4-Piece Tetrahedron in the editor" loading="lazy"></a><h3><span class="ico">🔶</span>Tetra-octa</h3><p>Tetrahedra plus octahedra from the same cut cube. Shown: <b>4-Piece Tetrahedron</b>.</p></div>
+        <div class="card"><img class="shot" src="images/v1/grid-cubes.webp" width="800" height="600" alt="Cube grid: Derek's Dozen" loading="lazy"><h3><span class="ico">🧊</span>Cubes</h3><p>The classic: six-piece burrs, Soma, packing puzzles. Shown: Derek Bosch&rsquo;s <b>Derek&rsquo;s Dozen</b>.</p></div>
+        <div class="card"><img class="shot" src="images/v1/grid-prisms.webp" width="800" height="600" alt="Triangular prism grid: Bermuda" loading="lazy"><h3><span class="ico">🔺</span>Triangular prisms</h3><p>Prisms on a triangle base, stacked in Z — hexagons included. Shown: <b>Bermuda</b>.</p></div>
+        <div class="card"><img class="shot" src="images/v1/grid-spheres.webp" width="800" height="600" alt="Sphere grid: Ball Room" loading="lazy"><h3><span class="ico">🔵</span>Spheres</h3><p>Tightly packed balls (stick to connected shapes). Shown: Stewart Coffin&rsquo;s <b>Ball Room</b>.</p></div>
+        <div class="card"><img class="shot" src="images/v1/grid-rhombic.webp" width="800" height="600" alt="Rhombic grid: Broken Sticks" loading="lazy"><h3><span class="ico">🔷</span>Rhombic</h3><p>Cut-cube tetrahedra for rhombic-dodecahedral Coffin designs. Shown: <b>Broken Sticks</b>.</p></div>
+        <div class="card"><img class="shot" src="images/v1/grid-tetra-octa.webp" width="800" height="600" alt="Tetra-octa grid: 4-Piece Tetrahedron" loading="lazy"><h3><span class="ico">🔶</span>Tetra-octa</h3><p>Tetrahedra plus octahedra from the same cut cube. Shown: <b>4-Piece Tetrahedron</b>.</p></div>
       </div>
       <p class="sub" style="margin-top:12px">How each grid behaves is documented under <a href="guide/shapes/#spacegrids">User guide → Shapes → Spacegrids</a>.</p>
     </section>
 
     <section class="block" id="docs">
       <h2>Documentation</h2>
-      <p class="sub">The user guide walks from your first shape to printed pieces —
-      revised for 0.8 in 2026. For the library interface, read the
-      Doxygen API reference — regenerated from <code>master</code> on every push:</p>
+      <p class="sub">The user guide walks from your first shape to printed pieces. Its pictures still show the
+      old interface: <a href="new-interface/#transition">Moving from the old interface</a> tells where each
+      control is now. The API reference is for programs that use the BurrTools library.</p>
       <div class="btns">
         <a class="btn ghost" href="guide/">📖 User guide</a>
+        <a class="btn ghost" href="new-interface/">🧭 Tour of the new interface</a>
         <a class="btn ghost" href="https://burr-tools.github.io/burr-tools/">📚 API reference</a>
       </div>
     </section>
@@ -305,6 +432,16 @@
     <section class="block" id="news">
       <h2>News</h2>
       <div class="news">
+        <article>
+          <h3>BurrTools 1.0 released</h3>
+          <ul>
+            <li>A <a href="new-interface/">new interface</a>. The old one is in every download as BurrTools Legacy</li>
+            <li>Pieces that turn, and several pieces that move at once</li>
+            <li>Disassembly on the rhombic and tetra-octa grids</li>
+            <li>Needs Windows 10, macOS 14 or a Linux from 2022, or later (<a href="download/">details</a>)</li>
+          </ul>
+          <p><a href="#new">What&rsquo;s new in 1.0</a> · <a href="https://github.com/burr-tools/burr-tools/releases/latest">Full release notes</a></p>
+        </article>
         <article>
           <time>9 Oct 2026</time>
           <h3>BurrTools 0.8.0 released</h3>
@@ -328,7 +465,7 @@
           <time>2009 – 2025</time>
           <h3>Earlier releases</h3>
           <ul>
-            <li><b>0.7.0</b> (2025) — Meson build system, CI/CD binaries for all platforms, FLTK 1.4, Retina &amp; Gatekeeper fixes</li>
+            <li><b>0.7.0</b> (2025) — Meson build system, CI/CD binaries for all platforms, FLTK 1.4, Retina displays</li>
             <li><b>0.6.3</b> (2013) — bugfix: solution counts with fresh puzzles, mirror-pair rotation check</li>
             <li><b>0.6.2</b> (2011) — bugfix: rotation check with piece ranges, crash removing pieces</li>
             <li><b>0.6.1</b> (2011) — bugfix: STL export crashes, garbled error messages</li>
@@ -347,8 +484,8 @@
       <p class="sub">Bug reports and feature requests go to the
       <a href="https://github.com/burr-tools/burr-tools/issues">issues page</a>.
       BurrTools was written by Andreas Röver, with major contributions from Ronald Kint-Bruynseels,
-      Derek Bosch, Bill Cutler. The 0.8 release was driven by Arne Köhn, Tom Burns,
-      Girish Sharma and Bram Cohen — with
+      Derek Bosch and Bill Cutler. Versions 0.8 and 1.0 are the work of Arne Köhn, Girish Sharma,
+      Bram Cohen and Tom Burns, with
       <a href="https://github.com/burr-tools/burr-tools/graphs/contributors">many more contributors on GitHub</a>.
       Its algorithms stand on the shoulders of
       Donald Knuth&rsquo;s dancing links. Thank you to all puzzle designers whose
@@ -361,7 +498,7 @@
     <div id="view">
       <canvas id="gl"></canvas>
     </div>
-    <div class="tag" id="tag"><b>Derek&rsquo;s Dozen</b> · 12 pieces · scroll to disassemble</div>
+    <div class="tag" id="tag"><b>Derek&rsquo;s Dozen</b> by Derek Bosch · scroll to take apart</div>
   </aside>
 </div>
 
@@ -394,10 +531,44 @@
   }).catch(function (error) { console.error(error); });
 })();
 </script>
+<script>
+// The title bar shows the section being read: the last one with a link in the
+// bar whose top has passed the upper third of the window.
+(function () {
+  "use strict";
+  var row = document.querySelector("nav.top .links"), home = row.querySelector('a[href="#"]'), now = home;
+  var links = Array.prototype.map.call(row.querySelectorAll('a[href^="#"]'), function (a) {
+    return { a: a, section: a === home ? null : document.querySelector(a.getAttribute("href")) };
+  });
+  var guide = row.querySelector('a[href="guide/"]');
+  links.push({ a: guide, section: document.getElementById("docs") });
+
+  function look() {
+    var best = home, top = -Infinity;
+    links.forEach(function (l) {
+      if (!l.section) return;
+      var y = l.section.getBoundingClientRect().top;
+      if (y <= window.innerHeight / 3 && y > top) { top = y; best = l.a; }
+    });
+    if (best === now) return;
+    now.removeAttribute("aria-current");
+    best.setAttribute("aria-current", best === home ? "page" : "location");
+    now = best;
+    // on a phone the links are a row to swipe: keep the marked one in sight
+    if (row.scrollWidth > row.clientWidth)
+      row.scrollTo({ left: best === home ? 0 : best.offsetLeft - (row.clientWidth - best.offsetWidth) / 2, behavior: "smooth" });
+  }
+  window.addEventListener("scroll", look, { passive: true });
+  window.addEventListener("resize", look);
+  look();
+})();
+</script>
 <script src="assets/js/three.min.js"></script>
 <script src="assets/js/OrbitControls.js"></script>
 <script src="assets/js/GLTFLoader.js"></script>
+<script src="assets/js/moving-puzzle.js"></script>
 <script src="assets/models/dereks_dozen.js"></script>
+<script src="assets/models/pirouette.js"></script>
 <script>
 (function () {
   "use strict";
@@ -463,7 +634,14 @@
     idleTimer = setTimeout(function () { controls.autoRotate = true; }, 4000);
   });
 
-  var mixer = null, duration = 15;
+  // Two puzzles share the page: Derek's Dozen comes apart in the first half,
+  // then makes room for Pirouette, which comes apart in the second.
+  var FIRST_ENDS = 0.46, SECOND_STARTS = 0.54;
+  var mixer = null, duration = 15, first = null, second = null, progress = 0;
+  // How far from the middle a piece may reach. One that leaves gets smaller
+  // from there on, so that it is gone before the edge of the view.
+  var REACH = 9, GONE = 12;
+  var pieces = [], rooms = [];
 
   // Same breakpoint as the CSS: true-mobile screens get a static viewer
   // with an in-place disassembly loop; medium and wide screens keep the
@@ -471,11 +649,12 @@
   var mq = window.matchMedia("(max-width: 800px)");
   var autoDir = 1, lastFrame = 0;
 
+  var tag = "";
   function updateTag() {
     if (!window.__puzzleReady) return;
-    tagEl.innerHTML = mq.matches
-      ? "<b>Derek&rsquo;s Dozen</b> · 12 pieces · disassembling on loop"
-      : "<b>Derek&rsquo;s Dozen</b> · 12 pieces · scroll to disassemble";
+    var text = (progress < 0.5 ? "<b>Derek&rsquo;s Dozen</b> by Derek Bosch" : "<b>Pirouette</b> by Girish Sharma") +
+      (mq.matches ? "" : " · scroll to take apart");
+    if (text !== tag) tagEl.innerHTML = tag = text;
   }
   if (mq.addEventListener) mq.addEventListener("change", updateTag);
   else if (mq.addListener) mq.addListener(updateTag);
@@ -487,13 +666,25 @@
   }
 
   new THREE.GLTFLoader().parse(bin(window.MODELS.dereks_dozen), "", function (gltf) {
-    scene.add(gltf.scene);
+    first = gltf.scene;
     var box = new THREE.Box3().setFromObject(gltf.scene);
     var center = box.getCenter(new THREE.Vector3());
     var size = box.getSize(new THREE.Vector3()).length();
     gltf.scene.traverse(function (o) {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
+    // around its centre, to shrink towards it
+    var middle = new THREE.Group();
+    middle.position.copy(center);
+    first.position.sub(center);
+    middle.add(first);
+    scene.add(middle);
+    first = middle;
+    var width = box.getSize(new THREE.Vector3()).x * 0.82;
+    second = window.MovingPuzzle(THREE, window.MODELS.pirouette, REACH / width, GONE / width);
+    second.object.position.copy(center);
+    second.size = width;
+    scene.add(second.object);
     var dist = Math.max(size * 1.35, 4);
     var dir = new THREE.Vector3(0.9, 0.55, 1).normalize();
     camera.position.copy(center).addScaledVector(dir, dist);
@@ -505,7 +696,7 @@
     ground.scale.set(size * 3, size * 3, 1);
     key.position.copy(center).addScaledVector(new THREE.Vector3(18, 26, 12).normalize(), dist * 1.6);
     key.target.position.copy(center);
-    var e = size * 0.75, sc = key.shadow.camera;
+    var e = GONE, sc = key.shadow.camera;
     sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e;
     sc.near = dist * 0.2; sc.far = dist * 4;
     sc.updateProjectionMatrix();
@@ -514,30 +705,125 @@
     mixer.clipAction(gltf.animations[0]).play();
     mixer.setTime(0);
     duration = gltf.animations[0].duration;
-    // ?t=seconds deep-links a disassembly stage (handy for testing/sharing);
+    gltf.animations[0].tracks.forEach(function (track) {
+      var o = gltf.scene.getObjectByName(track.name.split(".")[0]);
+      if (/\.position$/.test(track.name)) pieces.push({ o: o, corners: corners(o), position: o.position.clone(), scale: o.scale.clone() });
+    });
+    measure();
+    // ?t=seconds, from 0 to 30, shows a stage of the two (handy for testing/sharing);
     // any scroll afterwards takes over again.
     var q = new URLSearchParams(location.search);
-    if (q.has("t")) setTime(parseFloat(q.get("t")));
-    else applyScroll();
     window.__puzzleReady = true;
-    updateTag();
+    if (q.has("t")) show(parseFloat(q.get("t")) / (2 * duration));
+    else applyScroll();
   }, function (err) {
     tagEl.textContent = "Could not load the puzzle model.";
     if (window.console) console.error(err);
   });
 
-  function setTime(t) {
-    t = Math.max(0, Math.min(duration, t));
+  // The points of an object that are farthest out in each of 26 directions, as
+  // the object itself sees them: enough to tell how far it reaches
+  function corners(o) {
+    var ways = [], best = [], out = [], v = new THREE.Vector3(), to = new THREE.Matrix4(), i;
+    for (i = 0; i < 27; i++)
+      if (i !== 13) ways.push(new THREE.Vector3(i % 3 - 1, Math.floor(i / 3) % 3 - 1, Math.floor(i / 9) - 1).normalize());
+    o.updateMatrixWorld(true);
+    to.copy(o.matrixWorld).invert();
+    o.traverse(function (m) {
+      if (!m.isMesh) return;
+      var points = m.geometry.attributes.position, here = new THREE.Matrix4().multiplyMatrices(to, m.matrixWorld);
+      for (var n = 0; n < points.count; n++) {
+        v.fromBufferAttribute(points, n).applyMatrix4(here);
+        ways.forEach(function (w, k) {
+          var d = w.dot(v);
+          if (best[k] === undefined || d > best[k]) { best[k] = d; out[k] = v.clone(); }
+        });
+      }
+    });
+    return out;
+  }
+
+  // The farthest any of these points is from the middle of the view
+  function reach(o, corners) {
+    var far = 0;
+    o.updateWorldMatrix(true, false);
+    corners.forEach(function (v) { far = Math.max(far, v.clone().applyMatrix4(o.matrixWorld).distanceTo(controls.target)); });
+    return far;
+  }
+
+  // Derek's Dozen at a share t of its animation, leaving pieces made smaller
+  function pose(t) {
+    // Give back what the last call changed: the mixer sets only new values
+    pieces.forEach(function (p) { p.o.position.copy(p.position); p.o.scale.copy(p.scale); });
     // Sample just below an exact hit on `duration`: three.js looping clips
     // wrap time % duration, so setTime(duration) would snap back to the
-    // assembled pose at the very bottom of the page.
-    if (mixer) mixer.setTime(t >= duration ? Math.max(0, duration - 1e-3) : t);
+    // assembled pose.
+    mixer.setTime(t * (duration - 1e-3));
+    pieces.forEach(function (p) {
+      p.position.copy(p.o.position); p.scale.copy(p.o.scale);
+      var left = Math.max(1e-3, Math.min(1, (GONE - reach(p.o, p.corners)) / (GONE - REACH)));
+      if (left === 1) return;
+      var middle = new THREE.Box3().setFromPoints(p.corners).getCenter(new THREE.Vector3()), at = middle.clone().multiply(p.scale);
+      p.o.scale.multiplyScalar(left);
+      p.o.position.add(at.sub(middle.multiply(p.o.scale)).applyQuaternion(p.o.quaternion));
+    });
+  }
+
+  // How much room the pieces need at each stage: rooms[i], at p = i / 200. The
+  // camera steps back for it, evenly, and a little before they need it.
+  function measure() {
+    var need = [], N = 200, NEAR = 3, i;
+    var others = second.pieces.map(function (o) { return { o: o, corners: corners(o) }; });
+    second.object.scale.setScalar(second.size);
+    for (i = 0; i <= N; i++) {
+      var p = i / N, far = 5;
+      if (p < 0.5) {
+        pose(Math.min(p / FIRST_ENDS, 1));
+        pieces.forEach(function (q) { if (q.o.scale.x > 0.01) far = Math.max(far, reach(q.o, q.corners)); });
+      } else {
+        second.set((p - SECOND_STARTS) / (1 - SECOND_STARTS));
+        others.forEach(function (q) { if (q.o.visible) far = Math.max(far, reach(q.o, q.corners)); });
+      }
+      need.push(far);
+    }
+    function around(list, i) { return list.slice(Math.max(0, i - NEAR), i + NEAR + 1); }
+    var most = need.map(function (n, i) { return Math.max.apply(null, around(need, i)); });
+    rooms = most.map(function (n, i) {
+      var part = around(most, i);
+      return part.reduce(function (sum, x) { return sum + x; }, 0) / part.length;
+    });
+  }
+
+  // Keeps the direction the visitor turned the view to
+  function stepBack(p) {
+    var at = p * 200, i = Math.min(199, Math.floor(at)), room = rooms[i] + (at - i) * (rooms[i + 1] - rooms[i]);
+    var away = camera.position.clone().sub(controls.target);
+    away.setLength(1.06 * room / Math.sin(camera.fov * Math.PI / 360));
+    camera.position.copy(controls.target).add(away);
+  }
+
+  // Shows the two puzzles at p: 0 is the first one assembled, 1 the second one apart.
+  function show(p) {
+    progress = p = Math.max(0, Math.min(1, p));
+    if (!second) return;
+    pose(Math.min(p / FIRST_ENDS, 1));
+    stepBack(p);
+    second.set((p - SECOND_STARTS) / (1 - SECOND_STARTS));
+    var gone = Math.max(0, Math.min(1, (p - FIRST_ENDS) / (0.5 - FIRST_ENDS)));
+    var here = Math.max(0, Math.min(1, (p - 0.5) / (SECOND_STARTS - 0.5)));
+    first.visible = gone < 1;
+    first.scale.setScalar(Math.max(1e-3, 1 - gone * gone));
+    second.object.visible = here > 0;
+    // a little too large first, then its size
+    var back = here - 1;
+    second.object.scale.setScalar(Math.max(1e-3, second.size * (1 + 2.7 * back * back * back + 1.7 * back * back)));
+    updateTag();
   }
 
   function applyScroll() {
     var total = document.documentElement.scrollHeight - window.innerHeight;
     var p = total > 0 ? Math.max(0, Math.min(1, window.scrollY / total)) : 0;
-    setTime(p * duration);
+    show(p);
   }
 
   var queued = false;
@@ -564,13 +850,12 @@
     requestAnimationFrame(tick);
     controls.update();
     if (mixer && mq.matches) {
-      // Mobile loop: apart and back together, ~20s per cycle.
+      // Mobile loop: both puzzles apart, and back together, ~20s each way.
       if (lastFrame) {
         var dt = Math.min(0.1, (now - lastFrame) / 1000);
-        var t = mixer.time + autoDir * dt * (duration / 10);
-        if (t >= duration - 1e-3) { t = duration - 1e-3; autoDir = -1; }
-        else if (t <= 0) { t = 0; autoDir = 1; }
-        mixer.setTime(t);
+        show(progress + autoDir * dt / 20);
+        if (progress === 1) autoDir = -1;
+        else if (progress === 0) autoDir = 1;
       }
       lastFrame = now;
     } else {

@@ -1,13 +1,13 @@
 /* BurrTools user guide theme. Linked from guide/index.html and
    guide/<chapter>/ pages (../style.css there). Keep in sync with the
-   homepage palette in index.html. */
+   homepage palette in index.html. The title bar is in assets/css/nav.css. */
 :root {
   --bg: #16130f; --bg2: #1e1a14; --card: #241f17; --card2: #2b2419;
   --ink: #f2ead9; --dim: #b3a78e; --faint: #7d7461;
   --accent: #f0a832; --line: #3a3226;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -15,36 +15,13 @@ body {
 }
 a { color: var(--accent); }
 a:hover { color: #ffd080; }
-/* Stays at the top. The padding centres its content, so that its background
-   covers the full width of what scrolls below it. */
-nav.top {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; gap: 22px;
-  padding: 14px max(28px, 50% - 472px);
-  background: var(--bg); border-bottom: 1px solid var(--line);
-}
-.brand { color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 650; }
-nav.top .links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
-nav.top .links a {
-  color: var(--dim); text-decoration: none; font-size: 15px;
-  padding: 8px 12px; border-radius: 8px;
-}
-nav.top .links a:hover { color: var(--ink); background: var(--card); }
-/* Small screens: the brand scrolls away (top: minus its row), and one row of
-   links stays, to be swiped sideways where it is too long. */
-@media (max-width: 800px) {
-  html { scroll-padding-top: 66px; }
-  nav.top { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px 6px; top: -50px; }
-  nav.top .brand { height: 40px; }
-  nav.top .links { margin: 0 -16px; padding: 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  nav.top .links a { flex: none; }
-}
 main { max-width: 1000px; margin: 0 auto; padding: 10px 28px 60px; }
 nav.chapters {
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
   padding: 12px 22px; margin: 0 0 24px; font-size: 14.5px; color: var(--dim);
 }
 nav.chapters ol { margin: 6px 0; padding-left: 22px; }
+nav.chapters p { margin: 10px 0 4px; }
 nav.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; font-size: 15px; }
 figure {
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
