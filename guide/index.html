@@ -1978,11 +1978,12 @@ can specify how many of these may be in a group <em>maximally</em>. That means y
 can make statements like &lsquo;not more than 3 pieces of S<em>n</em> <em>may</em> be in Group-1&rsquo;:</p>
 <p>S<em>a_1</em>, S<em>a_2</em>, &hellip; S<em>a_n</em></p>
 <p>Group-1 → S<em>a_1</em>+S<em>a_2</em>+S<em>a_3</em></p>
-<p>Now how does it all come together? The disassembler starts to do its work. For
-each subproblem (a subproblem is a few pieces that it somehow has to get apart)
-it first checks if there is a unique group assignment for all pieces involved
-— i.e. all pieces have exactly one group assigned and that group is the same
-for all of them — it doesn&rsquo;t even attempt to disassemble that subproblem.</p>
+<p>Now how does it all come together? The disassembler works on one subproblem at
+a time: a few pieces that it somehow has to get apart. It first checks whether
+these pieces may stay together in any case. That is so when each of them is in
+exactly one group, that group is the same for all of them, and it may contain
+all instances of each piece. The disassembler then doesn&rsquo;t even attempt to take
+that subproblem apart.</p>
 <p>If this is not the case it tries to disassemble. In case of a failure it adds
 the pieces that are in this subproblem to a table of lists of pieces. Once
 done with the disassembler, the program comes back to this table and tries to
@@ -1993,6 +1994,12 @@ user. Whenever the sum of pieces (of a certain shape S<em>x</em>) in such a
 particular piece, no valid group assignment can be made. If the program can
 find a valid assignment the puzzle is disassembled; if it cannot, the puzzle is
 assumed to be not disassemblable.</p>
+<p>If a group may contain only some of the instances of a piece, the disassembler
+takes the pieces apart as far as it can. Only those that cannot be separated
+use up places in the group. For example, if a puzzle has 4 instances of S<em>a</em>
+and at most 2 of them may be in Group-1, all 4 are separated if possible. If 2
+of them are inseparable, they may stay together. If 3 of them are inseparable,
+the puzzle is reported as not disassemblable.</p>
 <h4 id="example">Example</h4>
 <p>Assume we have a puzzle that contains (among others) 5 pieces of shape S<em>a</em>.
 Three of them might go into Group-1 and another 2 into Group-2. There is also a

@@ -229,11 +229,12 @@ S*a_1*, S*a_2*, ... S*a_n*
 
 Group-1 → S*a_1*+S*a_2*+S*a_3*
 
-Now how does it all come together? The disassembler starts to do its work. For
-each subproblem (a subproblem is a few pieces that it somehow has to get apart)
-it first checks if there is a unique group assignment for all pieces involved
-— i.e. all pieces have exactly one group assigned and that group is the same
-for all of them — it doesn't even attempt to disassemble that subproblem.
+Now how does it all come together? The disassembler works on one subproblem at
+a time: a few pieces that it somehow has to get apart. It first checks whether
+these pieces may stay together in any case. That is so when each of them is in
+exactly one group, that group is the same for all of them, and it may contain
+all instances of each piece. The disassembler then doesn't even attempt to take
+that subproblem apart.
 
 If this is not the case it tries to disassemble. In case of a failure it adds
 the pieces that are in this subproblem to a table of lists of pieces. Once
@@ -245,6 +246,13 @@ user. Whenever the sum of pieces (of a certain shape S*x*) in such a
 particular piece, no valid group assignment can be made. If the program can
 find a valid assignment the puzzle is disassembled; if it cannot, the puzzle is
 assumed to be not disassemblable.
+
+If a group may contain only some of the instances of a piece, the disassembler
+takes the pieces apart as far as it can. Only those that cannot be separated
+use up places in the group. For example, if a puzzle has 4 instances of S*a*
+and at most 2 of them may be in Group-1, all 4 are separated if possible. If 2
+of them are inseparable, they may stay together. If 3 of them are inseparable,
+the puzzle is reported as not disassemblable.
 
 #### Example
 
