@@ -40,23 +40,16 @@ TEMPLATE = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — BurrTools User Guide</title>
-<link rel="icon" href="{root}images/icon/favicon.ico" sizes="32x32">
-<link rel="icon" href="{root}images/icon/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{root}images/icon/apple-touch-icon.png">
-<link rel="stylesheet" href="{root}assets/css/nav.css">
 <link rel="stylesheet" href="{css_href}">
 </head>
 <body>
 <nav class="top">
-  <a class="brand" href="{root}"><img src="{root}images/icon/burrtools.svg" alt="" width="34" height="34">BurrTools</a>
+  <a class="brand" href="{root}">BurrTools</a>
   <div class="links">
     <a href="{root}">Home</a>
-    <a href="{root}#new">What&rsquo;s new</a>
-    <a href="{root}new-interface/">New interface</a>
-    <a href="{root}guide/" aria-current="page">User guide</a>
-    <a href="{root}#resources">Resources</a>
+    <a href="{sitehome}">All on one page</a>
+    <a href="https://burr-tools.github.io/burr-tools/">API reference</a>
     <a href="https://github.com/burr-tools/burr-tools">GitHub</a>
-    <a class="cta" href="{root}download/">Download</a>
   </div>
 </nav>
 <main>
@@ -116,11 +109,7 @@ def fix_links(html, own_slug, label_page, depth, img_prefix):
 def chapters_nav(chapters, prefix):
     return ('<nav class="chapters"><b>Guide contents</b><ol>' +
             ''.join(f'<li><a href="{prefix}{c["slug"]}/">{c["title"]}</a></li>'
-                    for c in chapters) +
-            '</ol><p>Also: ' +
-            (f'<a href="{prefix}">all chapters on one page</a>, ' if prefix else '') +
-            '<a href="https://burr-tools.github.io/burr-tools/">API reference</a>'
-            '</p></nav>')
+                    for c in chapters) + '</ol></nav>')
 
 
 def check_pages():
@@ -136,8 +125,7 @@ def check_pages():
 
     pages = sorted(OUT.rglob('*.html'))
     ids = {}
-    # The title bar links into the homepage too.
-    for page in [*pages, OUT.parent / 'index.html']:
+    for page in pages:
         text = page.read_text(encoding='utf8')
         ids[page.resolve()] = set(re.findall(r'id="([A-Za-z0-9_]+)"',
                                              text))
@@ -197,7 +185,7 @@ def main():
                          img_prefix='../')
         page = TEMPLATE.format(title=ch['title'], css_href='../style.css',
                                root='../../',
-                               chapters_nav=nav_sub,
+                               sitehome='../', chapters_nav=nav_sub,
                                body=body,
                                pager=f'<nav class="pager">{prev}{nxt}</nav>')
         d = OUT / ch['slug']
@@ -212,7 +200,7 @@ def main():
         + '</section>' for c in chapters)
     (OUT / 'index.html').write_text(
         TEMPLATE.format(title='User Guide', css_href='style.css', root='../',
-                        chapters_nav=nav_top,
+                        sitehome='index.html', chapters_nav=nav_top,
                         body=all_body, pager=''), encoding='utf8')
 
     n_fig = sum(c['html'].count('<figure') for c in chapters)
