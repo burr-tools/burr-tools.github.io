@@ -14,6 +14,5 @@ so per-chapter `index.html` pages only resolve over HTTP):
 
     python3 -m http.server -d /path/to/burr-tools.github.io 8000
     # homepage:  http://localhost:8000/
-    # download:  http://localhost:8000/download/
     # guide:     http://localhost:8000/guide/
     # a chapter: http://localhost:8000/guide/shapes/
