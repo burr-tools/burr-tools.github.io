@@ -281,12 +281,13 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
   <a href="https://github.com/burr-tools/burr-tools/blob/master/COPYING">GNU General Public License, version 3</a>.
 </footer>
 
-<script src="../assets/js/releases.js"></script>
 <script>
 (function () {
   "use strict";
 
-  var R = window.BurrReleases, SYSTEMS = R.SYSTEMS, version = R.version, size = R.size;
+  var API = "https://api.github.com/repos/burr-tools/burr-tools/releases";
+  var CACHE = "burrtools-releases", CACHE_MS = 10 * 60 * 1000;
+  var SYSTEMS = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
   function $(selector, root) { return (root || document).querySelector(selector); }
 
@@ -297,6 +298,84 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
     return e;
   }
 
+  // ---------- the visitor's computer ----------
+
+  // An iPad says it is a Mac, but no Mac has a touch screen.
+  function detectSystem() {
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "mobile";
+    if (/Windows/.test(ua)) return "windows";
+    if (/Macintosh/.test(ua)) return "macos";
+    if (/Linux|X11|CrOS/.test(ua)) return "linux";
+    return null;
+  }
+
+  // "arm", "x86" or null for unknown. Only Chromium browsers tell; every
+  // browser on a Mac claims an Intel one in its user agent, so that says nothing.
+  function detectCpu() {
+    if (/Linux (aarch64|arm)/.test(navigator.userAgent)) return Promise.resolve("arm");
+    var data = navigator.userAgentData;
+    if (!data || !data.getHighEntropyValues) return Promise.resolve(null);
+    return data.getHighEntropyValues(["architecture"]).then(
+      function (v) { return v.architecture || null; },
+      function () { return null; });
+  }
+
+  // ---------- the releases ----------
+
+  // What a release file is, from its name. main: the one to install.
+  function classify(asset) {
+    var n = asset.name;
+    if (/^burrTxt2?(-.*macos.*)?$/.test(n)) return { system: "macos", what: "command-line solver" };
+    if (/\.dmg$/.test(n)) return { system: "macos", main: true };
+    if (/-app\.zip$/.test(n)) return { system: "macos", what: "the app without the examples" };
+    if (/BigSur/.test(n)) return { system: "macos", main: true };
+    if (/linux/i.test(n)) return { system: "linux", main: true };
+    if (/windows|Win10/i.test(n)) return { system: "windows", main: true };
+    return {};
+  }
+
+  // Files whose names do not say: the macOS ones are Apple Silicon, except the 2020 build.
+  function runsOn(asset, system, cpu) {
+    var n = asset.name;
+    if (!cpu || /universal/i.test(n) || system === "windows") return true;   // Windows on ARM runs x86-64
+    var fileCpu = /arm64|aarch64/i.test(n) ? "arm" : /x86_64|BigSur/i.test(n) ? "x86"
+      : system === "macos" ? "arm" : "x86";
+    return fileCpu === cpu;
+  }
+
+  function mainFiles(release, system) {
+    return release.assets.filter(function (a) {
+      var c = classify(a);
+      return c.main && c.system === system;
+    });
+  }
+
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) {
+      if (!r.ok) throw new Error(url + ": " + r.status);
+      return r.json();
+    });
+  }
+
+  // GitHub answers 60 requests an hour for one address, so an answer is kept
+  // for ten minutes, and longer if GitHub does not give a new one.
+  function loadReleases() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { /* none, or not allowed */ }
+    if (saved && Date.now() - saved.time < CACHE_MS) return Promise.resolve(saved);
+    return Promise.all([getJson(API + "?per_page=100"), getJson(API + "/latest")]).then(function (r) {
+      var fresh = { time: Date.now(), latest: r[1].tag_name, releases: r[0].filter(function (x) { return !x.draft; }) };
+      try { localStorage.setItem(CACHE, JSON.stringify(fresh)); } catch (e) { /* works without */ }
+      return fresh;
+    }).catch(function (error) {
+      if (saved) return saved;
+      throw error;
+    });
+  }
+
+  function version(release) { return release.tag_name.replace(/^v(?=\d)/, ""); }
+  function size(asset) { return (asset.size / 1e6).toFixed(1) + " MB"; }
   function date(release) {
     return new Date(release.published_at).toLocaleDateString("en-GB",
       { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -304,23 +383,30 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
 
   // ---------- filling in the page ----------
 
-  function fillSystem(system, releases, cpu) {
+  // The latest release's file, or the newest one there is for this system:
+  // a new release has no files for a few minutes, and may lack a system's.
+  function fillSystem(system, latest, releases, cpu) {
     var box = document.getElementById(system), button = $(".get", box);
-    var picked = R.pick(releases, system, cpu);
-    if (!picked) return;
-    if (!picked.file) {
+    var candidates = [latest].concat(releases.filter(function (r) {
+      return r !== latest && !r.prerelease && /^v\d/.test(r.tag_name);
+    }));
+    var release = candidates.filter(function (r) { return mainFiles(r, system).length; })[0];
+    if (!release) return;
+    var file = mainFiles(release, system).filter(function (a) { return runsOn(a, system, cpu); })[0];
+    if (!file) {
       Array.prototype.forEach.call(box.children, function (e) {
         e.hidden = !e.matches("h2, .wrongcpu");
       });
       return;
     }
-    button.href = picked.file.browser_download_url;
-    $("span", button).textContent = R.describe(picked);
-    if (system === "linux") $("#tarball").textContent = picked.file.name;
-    if (picked.release !== releases.latest) {
+    button.href = file.browser_download_url;
+    $("span", button).textContent = "BurrTools " + version(release) + ", " + size(file) + " " +
+      /\.(tar\.gz|\w+)$/.exec(file.name)[0];
+    if (system === "linux") $("#tarball").textContent = file.name;
+    if (release !== latest) {
       var note = $(".older", box);
-      note.textContent = "Version " + version(releases.latest) + " has no file for " + SYSTEMS[system] +
-        " yet, so this is " + version(picked.release) + ".";
+      note.textContent = "Version " + version(latest) + " has no file for " + SYSTEMS[system] +
+        " yet, so this is " + version(release) + ".";
       note.hidden = false;
     }
   }
@@ -383,7 +469,7 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
     var box = document.getElementById("files");
     $("h2", box).textContent = "All files of " + version(latest);
     latest.assets.forEach(function (a) {
-      var c = R.classify(a), row = $("tbody", box).insertRow(), sum = /^sha256:(.*)/.exec(a.digest || "");
+      var c = classify(a), row = $("tbody", box).insertRow(), sum = /^sha256:(.*)/.exec(a.digest || "");
       row.insertCell().appendChild(el("a", a.name, a.browser_download_url));
       var system = row.insertCell();
       system.textContent = SYSTEMS[c.system] || "";
@@ -410,8 +496,8 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
       row.cells[1].className = "num";
       Object.keys(SYSTEMS).forEach(function (system) {
         var cell = row.insertCell();
-        R.mainFiles(r, system).forEach(function (a) {
-          var type = R.type(a);
+        mainFiles(r, system).forEach(function (a) {
+          var type = /\.(tar\.gz|\w+)$/.exec(a.name)[0];
           var link = el("a", named ? type : a.name, a.browser_download_url);
           if (named) link.setAttribute("aria-label", version(r) + " for " + SYSTEMS[system] + ", " + type);
           cell.appendChild(link);
@@ -439,7 +525,7 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
     return SYSTEMS.hasOwnProperty(s) ? s : null;
   }
 
-  var detected = R.detectSystem();
+  var detected = detectSystem();
   document.documentElement.className = "js";
   document.getElementById("mobile").hidden = detected !== "mobile";
   show(systemInAddress() || (SYSTEMS[detected] ? detected : "windows"));
@@ -454,15 +540,16 @@ tar xzf <span id="tarball">burrtools-*-linux-x86_64.tar.gz</span> -C burrtools</
     if (systemInAddress()) show(systemInAddress());
   });
 
-  Promise.all([R.load(), R.detectCpu()]).then(function (r) {
-    var releases = r[0], latest = releases.latest, cpu = r[1];
+  Promise.all([loadReleases(), detectCpu()]).then(function (r) {
+    var releases = r[0].releases, cpu = r[1];
+    var latest = releases.filter(function (x) { return x.tag_name === r[0].latest; })[0];
     $("#release").textContent = "Version " + version(latest) + ", released " + date(latest) + ". Free and open source.";
     Object.keys(SYSTEMS).forEach(function (s) {
-      fillSystem(s, releases, s === detected ? cpu : null);
+      fillSystem(s, latest, releases, s === detected ? cpu : null);
     });
     fillNotes(latest);
     fillFiles(latest);
-    fillOlder(latest, releases.all);
+    fillOlder(latest, releases);
   }).catch(function (error) {
     document.getElementById("offline").hidden = false;
     console.error(error);

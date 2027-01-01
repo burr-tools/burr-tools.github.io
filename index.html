@@ -112,8 +112,6 @@
   }
   .btn.primary { background: var(--accent); color: #221a08; }
   .btn.primary:hover { background: #ffbe55; }
-  .btn small { display: block; font-size: 14px; font-weight: 400; }
-  .btns .more { flex-basis: 100%; font-size: 14.5px; }
   .btn.ghost { border-color: var(--line); color: var(--ink); background: var(--card); }
   .btn.ghost:hover { border-color: var(--accent); }
   .scrollhint { color: var(--faint); font-size: 14px; }
@@ -187,7 +185,7 @@
     .hero h1, .hero .lede, .hero .btns, section.block {
       min-width: 0; max-width: 100%;
     }
-    .hero h1 { order: 1; margin-top: 22px; }
+    .hero h1 { order: 1; }
     .hero .lede { order: 2; }
     .stage {
       order: 3; width: min(58%, 300px); max-width: none; margin: 8px auto;
@@ -235,9 +233,7 @@
 	apart move by move. You can build puzzles in different geometries, export them for 3D-printing and
 	explore existing puzzles like <b>Derek&rsquo;s Dozen</b>, shown on the right &#8594;</p>
       <div class="btns">
-        <!-- the script at the end makes this the file for the visitor's system -->
-        <a class="btn primary" id="get" href="download/"><span>Download BurrTools</span><small>for Windows, macOS and Linux</small></a>
-        <a class="more" href="download/">See more options</a>
+        <a class="btn primary" href="download/">Download BurrTools</a>
       </div>
       <p class="scrollhint"><span>↓</span> &nbsp;Keep scrolling — the puzzle disassembles as you read.</p>
     </div>
@@ -376,24 +372,6 @@
 
 <noscript><p style="text-align:center">This page needs JavaScript for the 3D puzzle viewer.</p></noscript>
 
-<script src="assets/js/releases.js"></script>
-<script>
-// The download button leads straight to the latest release's file for the
-// visitor's system. It stays a link to the download page where there is none:
-// on a phone, an unknown system, an Intel Mac, or without an answer from GitHub.
-(function () {
-  "use strict";
-  var R = window.BurrReleases, system = R.detectSystem();
-  if (!R.SYSTEMS[system]) return;
-  Promise.all([R.load(), R.detectCpu()]).then(function (r) {
-    var picked = R.pick(r[0], system, r[1]), button = document.getElementById("get");
-    if (!picked || !picked.file) return;
-    button.href = picked.file.browser_download_url;
-    button.querySelector("span").textContent = "Download for " + R.SYSTEMS[system];
-    button.querySelector("small").textContent = R.describe(picked);
-  }).catch(function (error) { console.error(error); });
-})();
-</script>
 <script src="assets/js/three.min.js"></script>
 <script src="assets/js/OrbitControls.js"></script>
 <script src="assets/js/GLTFLoader.js"></script>

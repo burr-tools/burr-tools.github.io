@@ -26,8 +26,6 @@ homepage (dark theme, inline CSS, three.js 3D viewer under `assets/`).
 
 `download/index.html` reads the releases of burr-tools/burr-tools from the
 GitHub API in the visitor's browser, so a new release shows up by itself.
-The homepage's download button does the same; `assets/js/releases.js` has
-what both use.
 Two things are written by hand and need a look at each release: what a
 system needs (class `needs`) and the install steps. `classify()` tells the
 release files apart by name: change it when a file name changes
